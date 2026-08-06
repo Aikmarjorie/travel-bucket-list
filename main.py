@@ -7,7 +7,7 @@ from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import Integer, String, Text, Date, ForeignKey
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
-# from forms import CreatePostForm, RegisterForm, LoginForm, CommentForm
+from forms import NewPlaceForm, RegisterForm, LoginForm
 import os
 from dotenv import load_dotenv
 
@@ -48,13 +48,13 @@ class Place(db.Model):
     name: Mapped[str] = mapped_column(String(250),nullable=False)
     country: Mapped[str] = mapped_column(String(250),nullable=False)
     city: Mapped[str] = mapped_column(String(250),nullable=False)
-    description: Mapped[str] = mapped_column(String(500),nullable=False)
-    notes: Mapped[str] = mapped_column(String(280),nullable=False)
-    image_url: Mapped[str] = mapped_column(String(250), nullable=False)
+    description: Mapped[str] = mapped_column(String(500),nullable=True) # opcional no banco
+    notes: Mapped[str] = mapped_column(String(280),nullable=True) # opcional no banco
+    image_url: Mapped[str] = mapped_column(String(250), nullable=True) # opcional no banco
     status: Mapped[str] = mapped_column(String(250),nullable=False)
     priority: Mapped[str] = mapped_column(String(250),nullable=False)
     category: Mapped[str] = mapped_column(String(250),nullable=False)
-    planned_date: Mapped[date] = mapped_column(Date,nullable=True) # esse campo é opcional, o cara pode querer visitar um lugar mas sem saber quando.
+    planned_date: Mapped[date] = mapped_column(Date,nullable=True) # opcional no banco
     created_at: Mapped[date] = mapped_column(Date,nullable=False)
 
 class User(UserMixin,db.Model):
@@ -90,15 +90,19 @@ def logout():
 # Simple CRUD routes:
 @app.route("/")
 def home(): # index.html
-    pass  # eu vou ter que ter alguma pagina principal onde alguem nao logado / registrado possa 'acessar'e seja apresentavel.
-          # Tela bonita com uma frase.
+    # e os botões vêm daonde? humm...
+    return render_template("index.html") # voltar aqui quando register e login já estiverem funcionando.
+    # eu vou ter que ter alguma pagina principal onde alguem nao logado / registrado possa 'acessar'e seja apresentavel.
+    # Tela bonita com uma frase.
     # Start building your dream travel bucket list.
     # Botão
     # Register & Login
 
 @app.route("/places")
-def my_places(): # places.html
-    pass # lista de lugares
+def my_places(): # places.html - (PASSO 2)
+
+    pass
+    # lista de lugares
     # Depois de fazer o login, venho para cá:
     # My Travel Bucket List
     # Total Places: 24
@@ -124,7 +128,7 @@ def my_places(): # places.html
     # "quantos lugares já completei?"
 
 @app.route("/places/<int:place_id>")
-def place(place_id): # place.html
+def place(place_id): # place.html - (PASSO 3)
     pass # detalhes de UM lugar -> "a história de um lugar". Aqui sim entra tudo.
     # Na página /places:
     # Clico em Paris. -> abre uma página só daquele lugar(places/id): imagem grande, descrição, notas, data planejada, categoria, prioridade, status, botão Edit.
@@ -140,7 +144,7 @@ def place(place_id): # place.html
     # Botão Edit
 
 @app.route("/places/add",methods=["GET","POST"])
-def add_place(): # place_form.html
+def add_place(): # place_form.html - (PASSO 1)
     pass
     # Clico em Add Place.
     # Preencho o formulário.
@@ -155,11 +159,11 @@ def add_place(): # place_form.html
     # "Valeu muito a pena acordar às 5h."
 
 @app.route("/places/<int:place_id>/edit",methods=["GET","POST"])
-def edit_place(place_id): # place_form.html
+def edit_place(place_id): # place_form.html - (PASSO 4)
     pass
 
 @app.route("/places/<int:place_id>/delete",methods=["POST"]) # ver se get ou post aqui
-def delete_place(place_id):
+def delete_place(place_id): # (PASSO 5)
     pass
     # Recebe o POST -> apaga -> redirect("/places"). Fim. Não precisa de template.
 

@@ -45,9 +45,9 @@ class Place(db.Model):
     __tablename__ = "place_table" # child
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    name: Mapped[str] = mapped_column(String(250),nullable=False)
-    country: Mapped[str] = mapped_column(String(250),nullable=False)
-    city: Mapped[str] = mapped_column(String(250),nullable=False)
+    country: Mapped[str] = mapped_column(String(250), nullable=False)
+    city: Mapped[str] = mapped_column(String(250), nullable=False)
+    place_name: Mapped[str] = mapped_column(String(250),nullable=True) # opcional no banco
     description: Mapped[str] = mapped_column(String(500),nullable=True) # opcional no banco
     notes: Mapped[str] = mapped_column(String(280),nullable=True) # opcional no banco
     image_url: Mapped[str] = mapped_column(String(250), nullable=True) # opcional no banco
@@ -55,7 +55,7 @@ class Place(db.Model):
     priority: Mapped[str] = mapped_column(String(250),nullable=False)
     category: Mapped[str] = mapped_column(String(250),nullable=False)
     planned_date: Mapped[date] = mapped_column(Date,nullable=True) # opcional no banco
-    created_at: Mapped[date] = mapped_column(Date,nullable=False)
+    created_at: Mapped[date] = mapped_column(Date,nullable=False) # "Banco, essa coluna guarda valores do tipo Date."
 
 class User(UserMixin,db.Model):
     __tablename__ = "user_table" # parent
@@ -100,63 +100,68 @@ def home(): # index.html
 
 @app.route("/places")
 def my_places(): # places.html - (PASSO 2)
+    result = db.session.execute(db.select(Place))
+    places = result.scalars().all() # retorna uma lista de objetos Place
 
-    pass
-    # lista de lugares
-    # Depois de fazer o login, venho para cá:
-    # My Travel Bucket List
-    # Total Places: 24
-    # Visited: 9
-    # In Progress: 2
-    # Planned: 13
+    total_places = len(places) # como se trata de uma lista de objetos Place, posso fazer len para o total de lugares
+    total_wishlist = sum(1 for place in places if place.status == 'wishlist')
+    total_visited = sum(1 for place in places if place.status == 'visited')
+    total_in_progress = sum(1 for place in places if place.status == 'in_progress')
+    total_planned = sum(1 for place in places if place.status == 'planned')
 
-    # + Add Place
+    return render_template("places.html",
+                           places=places,
+                           total_places=total_places,
+                           total_wishlist=total_wishlist,
+                           total_visited=total_visited,
+                           total_in_progress=total_in_progress,
+                           total_planned=total_planned)
 
-    # e abaixo... os cartões:
-    # 📷 Paris
-    # 🇫🇷 France
-    # Status: Planned
-    #
-    # Outro cartão.
-    # 📷 Kyoto
-    # 🇯🇵 Japan
-    # Visited
-
-    # Essas informações fazem sentido aqui porque ajudam a pessoa a decidir:
-    # "quero abrir Paris?"
-    # "quero ver os lugares que ainda não visitei?"
-    # "quantos lugares já completei?"
 
 @app.route("/places/<int:place_id>")
 def place(place_id): # place.html - (PASSO 3)
-    pass # detalhes de UM lugar -> "a história de um lugar". Aqui sim entra tudo.
+    place = db.get_or_404(Place,place_id)
+    return render_template("place.html",place=place)
+    # detalhes de UM lugar -> "a história de um lugar". Aqui sim entra tudo.
     # Na página /places:
     # Clico em Paris. -> abre uma página só daquele lugar(places/id): imagem grande, descrição, notas, data planejada, categoria, prioridade, status, botão Edit.
     # Mostra UM lugar.
-    # Por exemplo:
-    # Paris
-    # imagem
-    # descrição
-    # notas
-    # categoria
-    # prioridade
-    # status
-    # Botão Edit
 
 @app.route("/places/add",methods=["GET","POST"])
 def add_place(): # place_form.html - (PASSO 1)
-    pass
-    # Clico em Add Place.
-    # Preencho o formulário.
-    # Salvo.
-    # Volto para minha lista.
-    # Vejo Machu Picchu aparecendo lá.
-    # Dois meses depois eu viajo:
-    # Volto para a app:
-    # Abro Machu Picchu.
-    # Mudo o status para Visited.
-    # Talvez escreva uma nota:
-    # "Valeu muito a pena acordar às 5h."
+    form = NewPlaceForm()
+    if form.validate_on_submit():
+        print("ENTROU NO IF")
+        new_place = Place( # não inseri nem id nem created_at porque esses campos devem ser preenchidos automaticamente pelo sistema. Correto?
+            place_name = form.place_name.data,
+            country = form.country.data,
+            city = form.city.data,
+            description = form.description.data,
+            notes = form.notes.data,
+            image_url = form.image_url.data,
+            status = form.status.data,
+            priority = form.priority.data,
+            category = form.category.data,
+            planned_date = form.planned_date.data,
+            created_at = date.today() # estou fazendo o sistema preencher, esse campo não vem do formulário
+        )
+        # strftime("%B %d, %Y") transforma numa string a data, mas no meu model, eu tenho DateField, não StringField, devo usar isso só lá no template.
+        db.session.add(new_place)
+        db.session.commit()
+        return redirect(url_for("my_places"))
+
+    return render_template("place_form.html", form=form)
+
+    # GET -> Entregue-me um formulário vazio
+    # POST -> Aqui estão os dados preenchidos; processe-os.
+    # Antes do commit:
+    # Python → tem os dados, não tem o ID gerado
+    # Depois do commit:
+    # Banco → gerou o ID
+    # Python → recebe o ID de volta
+    # Esse é justamente o motivo de você não colocar id na rota.
+    # O id não é uma informação que o usuário fornece e nem uma decisão da sua lógica de negócio; é uma identidade técnica do registro.
+
 
 @app.route("/places/<int:place_id>/edit",methods=["GET","POST"])
 def edit_place(place_id): # place_form.html - (PASSO 4)

@@ -2,9 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Place</title>
+    <title>My Super Destination</title>
 </head>
 <body>
+    <div>
+        <h1>{{ place.city }}</h1>
+        <h3>{{ place.country }}</h3>
 
+        <img src="{{ place.image_url }}">
+
+        <h2>About</h2>
+        <p>{{ place.description }}</p>
+
+        <h2>Notes</h2>
+        <p>{{ place.notes }}</p>
+
+        <p>Status: {{ place.status }}</p>
+        <p>Priority: {{ place.priority }}</p>
+        <p>Category: {{ place.category }}</p>
+        <p>Planned_date: {{ place.planned_date }}</p>
+
+        <a href="#">Edit</a>
+    </div>
 </body>
 </html>

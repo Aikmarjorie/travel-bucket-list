@@ -2,9 +2,30 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>My Places</title>
+    <title>My Travel Bucket List</title>
 </head>
 <body>
+    <h2>My Dream Destinations</h2>
 
+    Total Places: {{ total_places }} <br>
+    Wishlist: {{ total_wishlist }} <br>
+    Visited: {{ total_visited }} <br>
+    In Progress: {{ total_in_progress }} <br>
+    Planned: {{ total_planned }} <br>
+
+    <hr>
+
+    {% for place in places %}
+    <div class="place_card">
+        <h3>{{ place.city }}</h3>
+        <!-- imagem -->
+        <img src="{{ place.image_url }}">
+        <p>{{ place.country }}</p>
+
+        <p>Status: {{ place.status }}</p>
+        <p>Priority: {{ place.priority }}</p>
+        <p>Category: {{ place.category }}</p>
+    </div>
+    {% endfor %}
 </body>
 </html>

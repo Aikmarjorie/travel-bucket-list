@@ -3,12 +3,12 @@ from wtforms import StringField, SubmitField, TextAreaField, DateField, Password
 from wtforms.validators import DataRequired, Email, URL
 
 class NewPlaceForm(FlaskForm):
-    name = StringField("Name",validators=[DataRequired()])
+    place_name = StringField("Place Name")
     country = StringField("Country",validators=[DataRequired()])
     city = StringField("City",validators=[DataRequired()])
     description = TextAreaField("Description")
     notes = TextAreaField("Notes")
-    image_url = StringField("Image",validators=[URL()]) # URL(): Essa string precisa parecer uma URL
+    image_url = StringField("Image") # URL(): Essa string precisa parecer uma URL - isso ,validators=[URL()] fez o codigo quebrar, add depois isso.
     status = SelectField("Status",
                          choices=[("wishlist", "Wishlist"),
                                   ("planned", "Planned"),

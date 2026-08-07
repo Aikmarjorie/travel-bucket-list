@@ -5,6 +5,54 @@
     <title>Add & Edit Place</title>
 </head>
 <body>
+    <form method="POST" action="{{ url_for('add_place') }}">
+        <p>
+            {{ form.csrf_token }}
+        </p>
+         <p>
+            {{ form.country.label }} <br>
+            {{ form.country }}
+        </p>
+        <p>
+            {{ form.city.label }} <br>
+            {{ form.city }}
+        </p>
+        <p>
+            {{ form.place_name.label }} <br>
+            {{ form.place_name }}
+        </p>
 
+        <p>
+            {{ form.description.label }} <br>
+            {{ form.description }}
+        </p>
+        <p>
+            {{ form.notes.label }} <br>
+            {{ form.notes }}
+        </p>
+        <p>
+            {{ form.image_url.label }} <br>
+            {{ form.image_url }}
+        </p>
+        <p>
+            {{ form.status.label }} <br>
+            {{ form.status }}
+        </p>
+        <p>
+            {{ form.priority.label }} <br>
+            {{ form.priority }}
+        </p>
+        <p>
+            {{ form.category.label }} <br>
+            {{ form.category }}
+        </p>
+        <p>
+            {{ form.planned_date.label }} <br>
+            {{ form.planned_date }}
+        </p>
+        <p>
+            {{ form.submit(value="Add New Place") }}
+        </p>
+    </form>
 </body>
 </html>

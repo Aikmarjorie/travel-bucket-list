@@ -7,7 +7,7 @@ from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import Integer, String, Text, Date, ForeignKey
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
-from forms import NewPlaceForm, RegisterForm, LoginForm
+from forms import NewPlaceForm, RegisterForm, LoginForm, DeleteForm
 import os
 from dotenv import load_dotenv
 
@@ -102,6 +102,8 @@ def home(): # index.html
 def my_places(): # places.html - (PASSO 2)
     result = db.session.execute(db.select(Place))
     places = result.scalars().all() # retorna uma lista de objetos Place
+    # Delete form aqui? Porque o places.html precisa desse formulário para renderizar o Delete.
+    form = DeleteForm()
 
     total_places = len(places) # como se trata de uma lista de objetos Place, posso fazer len para o total de lugares
     total_wishlist = sum(1 for place in places if place.status == 'wishlist')
@@ -115,12 +117,12 @@ def my_places(): # places.html - (PASSO 2)
                            total_wishlist=total_wishlist,
                            total_visited=total_visited,
                            total_in_progress=total_in_progress,
-                           total_planned=total_planned)
+                           total_planned=total_planned,form=form)
 
 
 @app.route("/places/<int:place_id>")
 def place(place_id): # place.html - (PASSO 3)
-    place = db.get_or_404(Place,place_id)
+    place = db.get_or_404(Place,place_id) # place underlined in yellow shadows place from outerscope... o que faço?
     return render_template("place.html",place=place)
     # detalhes de UM lugar -> "a história de um lugar". Aqui sim entra tudo.
     # Na página /places:
@@ -165,11 +167,50 @@ def add_place(): # place_form.html - (PASSO 1)
 
 @app.route("/places/<int:place_id>/edit",methods=["GET","POST"])
 def edit_place(place_id): # place_form.html - (PASSO 4)
-    pass
+    # Busca do objeto:
+    place_to_edit = db.get_or_404(Place,place_id)
+    # Pré-preenchimento do formulário:
+    form = NewPlaceForm(
+        place_name=place_to_edit.place_name,
+        country=place_to_edit.country,
+        city=place_to_edit.city,
+        description=place_to_edit.description,
+        notes=place_to_edit.notes,
+        image_url=place_to_edit.image_url,
+        status=place_to_edit.status,
+        priority=place_to_edit.priority,
+        category=place_to_edit.category,
+        planned_date=place_to_edit.planned_date,
+    )
+    # created_at -> se eu colocar no form de edição, corre o risco de a data mudar e não ê o que quero
+
+    # Se o usuário submeteu → pegar .data & Atualizar o objeto
+    if form.validate_on_submit():
+        place_to_edit.place_name = form.place_name.data # Expected type 'SQLCoreOperations[str] | str' (from '__set__'), got 'tuple[Any]' instead ?
+        place_to_edit.country = form.country.data       # sem vírgula, senão vira uma tupla!! e o Model quer stringField
+        place_to_edit.city = form.city.data
+        place_to_edit.description = form.description.data
+        place_to_edit.notes = form.notes.data
+        place_to_edit.image_url = form.image_url.data
+        place_to_edit.status = form.status.data
+        place_to_edit.priority = form.priority.data
+        place_to_edit.category = form.category.data
+        place_to_edit.planned_date = form.planned_date.data
+        # não tem sentido botar os campos gerados pelo sistema automaticamente...
+
+        db.session.commit()
+        return redirect(url_for("my_places"))
+    return render_template("place_form.html",form=form,place=place_to_edit)
 
 @app.route("/places/<int:place_id>/delete",methods=["POST"]) # ver se get ou post aqui
 def delete_place(place_id): # (PASSO 5)
-    pass
+    place_to_delete = db.get_or_404(Place,place_id)
+    form = DeleteForm()
+    if form.validate_on_submit():
+        db.session.delete(place_to_delete)
+        db.session.commit()
+        return redirect(url_for("my_places"))
+    # return render_template("places.html",form=form) -> é places que renderiza o formulário delete, portanto, não preciso renderizar novamente aqui.
     # Recebe o POST -> apaga -> redirect("/places"). Fim. Não precisa de template.
 
 

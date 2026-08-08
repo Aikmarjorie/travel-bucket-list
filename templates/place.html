@@ -21,8 +21,7 @@
         <p>Priority: {{ place.priority }}</p>
         <p>Category: {{ place.category }}</p>
         <p>Planned_date: {{ place.planned_date }}</p>
-
-        <a href="#">Edit</a>
     </div>
+    <a href="{{ url_for('edit_place', place_id=place.id) }}">Edit</a>
 </body>
 </html>

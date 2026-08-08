@@ -31,6 +31,9 @@ class NewPlaceForm(FlaskForm):
     planned_date = DateField("Date",format="%Y-%m-%d")
     submit = SubmitField()
 
+class DeleteForm(FlaskForm):
+    submit = SubmitField()
+
 # Uma regra prática que uso é: nos SelectFields... choices= ("valor_salvo", "texto_mostrado")
 # Código, banco de dados e variáveis → minúsculas (snake_case quando tiver mais de uma palavra).
 # Texto que o usuário vê → com maiúsculas e formatação agradável.

@@ -32,13 +32,13 @@ db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
 # CONFIGURE APP FLASK-LOGIN:
-# login_manager = LoginManager() # Creates a LoginManager.
-# login_manager.init_app(app) # Associates it to Flask app (init_app).
-#
-# # FLASK-LOGIN USER LOADER CALLBACK:
-# @login_manager.user_loader
-# def load_user(user_id):
-#     return  db.session.get(User, user_id)
+login_manager = LoginManager() # Creates a LoginManager.
+login_manager.init_app(app) # Associates it to Flask app (init_app).
+
+# FLASK-LOGIN USER LOADER CALLBACK:
+@login_manager.user_loader
+def load_user(user_id):
+    return  db.session.get(User, user_id)
 
 # CREATE MODELS:
 class Place(db.Model):
@@ -56,14 +56,21 @@ class Place(db.Model):
     category: Mapped[str] = mapped_column(String(250),nullable=False)
     planned_date: Mapped[date] = mapped_column(Date,nullable=True) # opcional no banco
     created_at: Mapped[date] = mapped_column(Date,nullable=False) # "Banco, essa coluna guarda valores do tipo Date."
-
+    # Create foreign key + relationship with User:
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_table.id"))
+    user: Mapped["User"] = relationship(back_populates="places") # agora Places tem um atributo user (place.user) > com backpopulates ambos são a mesma relação!
+                                                                 # places -> "A qual User este Place pertence?".
 class User(UserMixin,db.Model):
     __tablename__ = "user_table" # parent
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(250), nullable=False)
     email: Mapped[str] = mapped_column(String(225), unique=True, nullable=False)
     password: Mapped[str] = mapped_column(String(500),nullable=False)
-    created_at: Mapped[date] = mapped_column(Date,nullable=False)
+    # Create relationship with Place:
+    places: Mapped[list["Place"]] = relationship(back_populates="user") # agora User tem um atributo Places (user.places) -> com backpopulates ambos são a mesma relação!
+    # Sim, é interessante manter relacionamento bidirecional.           # user -> "Quais Places pertencem a este User?"
+    # user.places → quais lugares esse usuário possui?
+    # place.user → a qual usuário esse lugar pertence?
 
 # CREATE TABLES:
 with app.app_context():
@@ -73,30 +80,69 @@ with app.app_context():
 # Authentication routes:
 @app.route("/register",methods=["GET","POST"])
 def register(): # register.html
-    pass
+    form = RegisterForm()
+    if form.validate_on_submit():
+
+        # Check if user email is already present in the database.
+        result = db.session.execute(db.select(User).where(User.email == form.email.data))
+        user = result.scalar()
+
+        if user:
+            # User already exists
+            flash("You've already signed up with that email, log in instead!")
+            return redirect(url_for('login'))
+
+        hashed_salted_password = generate_password_hash(form.password.data)
+
+        new_user = User(
+            name = form.name.data,
+            email = form.email.data,
+            password = hashed_salted_password
+        )
+
+        db.session.add(new_user)
+        db.session.commit()
+        # This line will authenticate the user with Flask-Login
+        login_user(new_user)
+        return redirect(url_for("my_places"))
+
+    return render_template("register.html",form=form)
 
 @app.route("/login",methods=["GET","POST"])
 def login(): # login.html
-    pass
+    form = LoginForm()
+    if form.validate_on_submit():
+        email = form.email.data
+        password = form.password.data
+
+        # Check if the email is already present in the database:
+        result = db.session.execute(db.select(User).where(User.email == form.email.data))
+        user = result.scalar()
+
+        if not user:
+            flash("That email does not exist, please try again.")
+            return redirect(url_for("login"))
+        elif not check_password_hash(user.password,password):
+            flash("Password incorrect, please try again.")
+            return redirect(url_for("login"))
+        else:
+            login_user(user)
+            return redirect(url_for("my_places"))
+
+    return render_template("login.html",form=form)
 
 @app.route("/logout")
 def logout():
-    pass
+    logout_user()
+    return redirect(url_for("home"))
     # usuário está logado:
     # clica em logout -> a rota faz logout
     # redireciona para home, fim. Não renderiza HTML, portanto, não precisa de um template.
 
-
 # Simple CRUD routes:
 @app.route("/")
 def home(): # index.html
-    # e os botões vêm daonde? humm...
-    return render_template("index.html") # voltar aqui quando register e login já estiverem funcionando.
-    # eu vou ter que ter alguma pagina principal onde alguem nao logado / registrado possa 'acessar'e seja apresentavel.
-    # Tela bonita com uma frase.
-    # Start building your dream travel bucket list.
-    # Botão
-    # Register & Login
+    return render_template("index.html")
 
 @app.route("/places")
 def my_places(): # places.html - (PASSO 2)

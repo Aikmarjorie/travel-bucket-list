@@ -1,10 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
+{% extends "base.html" %}
+
+    {% block title %}
     <title>My Super Destination</title>
-</head>
-<body>
+    {% endblock %}
+
+    {% block content %}
     <div>
         <h1>{{ place.city }}</h1>
         <h3>{{ place.country }}</h3>
@@ -23,5 +23,4 @@
         <p>Planned_date: {{ place.planned_date }}</p>
     </div>
     <a href="{{ url_for('edit_place', place_id=place.id) }}">Edit</a>
-</body>
-</html>
+    {% endblock %}

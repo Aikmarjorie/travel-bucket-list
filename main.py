@@ -1,7 +1,7 @@
 from datetime import date
-from flask import Flask, abort, render_template, redirect, url_for, flash, request
+from flask import Flask, abort, render_template, redirect, url_for, flash
 from flask_bootstrap import Bootstrap5
-from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user
+from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import Integer, String, Text, Date, ForeignKey
@@ -145,20 +145,27 @@ def home(): # index.html
     return render_template("index.html")
 
 @app.route("/places")
+@login_required # ele esta logado? verificacao numero 1 OK
 def my_places(): # places.html - (PASSO 2)
-    result = db.session.execute(db.select(Place))
-    places = result.scalars().all() # retorna uma lista de objetos Place
+    # current_user -> quero os places desse usuário -> database -> somente os places pertencentes a ele
+    # Filtro de ownership/dados: Quero selecionar Place onde o usuário desse Place é o usuário atualmente logado.
+    result = db.session.execute(db.select(Place).where(Place.user == current_user)) # ou Place.user_id == current_user.id
+    user_places = result.scalars().all()
+    # current_user é o objeto User que representa a pessoa atualmente autenticada.
+    # Place.user: o dono desse place
+    # Place.user == current_user significa "o dono do Place é o usuário atualmente logado."
+
     # Delete form aqui? Porque o places.html precisa desse formulário para renderizar o Delete.
     form = DeleteForm()
 
-    total_places = len(places) # como se trata de uma lista de objetos Place, posso fazer len para o total de lugares
-    total_wishlist = sum(1 for place in places if place.status == 'wishlist')
-    total_visited = sum(1 for place in places if place.status == 'visited')
-    total_in_progress = sum(1 for place in places if place.status == 'in_progress')
-    total_planned = sum(1 for place in places if place.status == 'planned')
+    total_places = len(user_places) # como se trata de uma lista de objetos Place, posso fazer len para o total de lugares
+    total_wishlist = sum(1 for place in user_places if place.status == 'wishlist')
+    total_visited = sum(1 for place in user_places if place.status == 'visited')
+    total_in_progress = sum(1 for place in user_places if place.status == 'in_progress')
+    total_planned = sum(1 for place in user_places if place.status == 'planned')
 
     return render_template("places.html",
-                           places=places,
+                           places=user_places,
                            total_places=total_places,
                            total_wishlist=total_wishlist,
                            total_visited=total_visited,
@@ -167,19 +174,21 @@ def my_places(): # places.html - (PASSO 2)
 
 
 @app.route("/places/<int:place_id>")
+@login_required
 def place(place_id): # place.html - (PASSO 3)
-    place = db.get_or_404(Place,place_id) # place underlined in yellow shadows place from outerscope... o que faço?
+    # Procura o Place com este ID que também pertence a este usuário, ou seja:
+    # "Dá-me o Place cujo id é place_id E cujo user_id é o usuário atualmente logado."
+    place = db.session.execute(db.select(Place).where(Place.id == place_id,Place.user_id == current_user.id)).scalar_one_or_none()
+    if place is None: # Se eu não encontrei esse Place, pare a execução desta rota imediatamente e responda com HTTP 404."
+        abort(404)    # return sozinho não sabe qual a resposta eu quero dar (404).
     return render_template("place.html",place=place)
-    # detalhes de UM lugar -> "a história de um lugar". Aqui sim entra tudo.
-    # Na página /places:
-    # Clico em Paris. -> abre uma página só daquele lugar(places/id): imagem grande, descrição, notas, data planejada, categoria, prioridade, status, botão Edit.
-    # Mostra UM lugar.
+
 
 @app.route("/places/add",methods=["GET","POST"])
+@login_required # só quem acessa essa rota é quem está logado
 def add_place(): # place_form.html - (PASSO 1)
     form = NewPlaceForm()
-    if form.validate_on_submit():
-        print("ENTROU NO IF")
+    if form.validate_on_submit(): # Quando crio o new_place, o novo Place precisa ficar associado ao usuário que está logado.
         new_place = Place( # não inseri nem id nem created_at porque esses campos devem ser preenchidos automaticamente pelo sistema. Correto?
             place_name = form.place_name.data,
             country = form.country.data,
@@ -191,8 +200,10 @@ def add_place(): # place_form.html - (PASSO 1)
             priority = form.priority.data,
             category = form.category.data,
             planned_date = form.planned_date.data,
-            created_at = date.today() # estou fazendo o sistema preencher, esse campo não vem do formulário
+            created_at = date.today(), # estou fazendo o sistema preencher, esse campo não vem do formulário
+            user_id = current_user.id # OU user = current_user - O atributo user deste novo Place recebe o objeto User que está logado
         )
+
         # strftime("%B %d, %Y") transforma numa string a data, mas no meu model, eu tenho DateField, não StringField, devo usar isso só lá no template.
         db.session.add(new_place)
         db.session.commit()
@@ -212,9 +223,12 @@ def add_place(): # place_form.html - (PASSO 1)
 
 
 @app.route("/places/<int:place_id>/edit",methods=["GET","POST"])
+@login_required
 def edit_place(place_id): # place_form.html - (PASSO 4)
-    # Busca do objeto:
-    place_to_edit = db.get_or_404(Place,place_id)
+    # Procura o place com este ID que também pertence a este utilizador (Filtro ID + ownership):
+    place_to_edit = db.session.execute(db.select(Place).where(Place.id == place_id, Place.user_id == current_user.id)).scalar_one_or_none()
+    if place_to_edit is None:
+        abort(404)
     # Pré-preenchimento do formulário:
     form = NewPlaceForm(
         place_name=place_to_edit.place_name,
@@ -249,8 +263,12 @@ def edit_place(place_id): # place_form.html - (PASSO 4)
     return render_template("place_form.html",form=form,place=place_to_edit)
 
 @app.route("/places/<int:place_id>/delete",methods=["POST"]) # ver se get ou post aqui
+@login_required
 def delete_place(place_id): # (PASSO 5)
-    place_to_delete = db.get_or_404(Place,place_id)
+    # Filtro + ownership
+    place_to_delete = db.session.execute(db.select(Place).where(Place.id == place_id,Place.user_id == current_user.id)).scalar_one_or_none()
+    if place_to_delete is None:
+        abort(404)
     form = DeleteForm()
     if form.validate_on_submit():
         db.session.delete(place_to_delete)

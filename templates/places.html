@@ -13,14 +13,17 @@
     In Progress: {{ total_in_progress }} <br>
     Planned: {{ total_planned }} <br>
 
+    <a href="{{ url_for('add_place') }}">Add Place</a><br>
+    <a href="{{ url_for('logout') }}">Log Out</a>
+
     <hr>
 
     {% for place in places %}
     <div class="place_card">
-        <h3>{{ place.city }}</h3>
+        <h3>{{ place.country }}</h3>
         <!-- imagem -->
-        <img src="{{ place.image_url }}">
-        <p>{{ place.country }}</p>
+        <img src="{{ place.image_url }}" class="img-fluid">
+        <a href="{{ url_for('place', place_id=place.id) }}">{{ place.city }}</a>
 
         <p>Status: {{ place.status }}</p>
         <p>Priority: {{ place.priority }}</p>
@@ -33,6 +36,8 @@
         </p>
         <button>Delete</button>
     </form>
+    {% else %}
+        <p>You haven't added any places yet.</p>
     {% endfor %}
 </body>
 </html>

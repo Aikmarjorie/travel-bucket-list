@@ -1,3 +1,4 @@
+<!--{% from "bootstrap5/form.html" import render_form %}-->
 {% extends "base.html" %}
 
     {% block title %}
@@ -5,62 +6,93 @@
     {% endblock %}
 
     {% block content %}
-    <form method="POST"
-          action="{% if place %}
-                  {{ url_for('edit_place', place_id=place.id) }}
-                  {% else %}
-                  {{ url_for('add_place') }}
-                  {% endif %}">
-        <p>
-            {{ form.csrf_token }}
-        </p>
-         <p>
-            {{ form.country.label }} <br>
-            {{ form.country }}
-        </p>
-        <p>
-            {{ form.city.label }} <br>
-            {{ form.city }}
-        </p>
-        <p>
-            {{ form.place_name.label }} <br>
-            {{ form.place_name }}
-        </p>
+    <div class="form-page py-5">
+        <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                <div class="card-body">
 
-        <p>
-            {{ form.description.label }} <br>
-            {{ form.description }}
-        </p>
-        <p>
-            {{ form.notes.label }} <br>
-            {{ form.notes }}
-        </p>
-        <p>
-            {{ form.image_url.label }} <br>
-            {{ form.image_url }}
-        </p>
-        <p>
-            {{ form.status.label }} <br>
-            {{ form.status }}
-        </p>
-        <p>
-            {{ form.priority.label }} <br>
-            {{ form.priority }}
-        </p>
-        <p>
-            {{ form.category.label }} <br>
-            {{ form.category }}
-        </p>
-        <p>
-            {{ form.planned_date.label }} <br>
-            {{ form.planned_date }}
-        </p>
-        <p>
-            {% if place %}
-            {{ form.submit(value="Edit Place") }}
-            {% else %}
-            {{ form.submit(value="Add New Place") }}
-            {% endif %}
-        </p>
-    </form>
+                    <h1 class="h3 mb-4">
+                    {% if place %}
+                    Edit Place
+                    {% else %}
+                    Add a New Place
+                    {% endif %}
+                    </h1>
+
+                <form method="POST"
+                      action="{% if place %}
+                              {{ url_for('edit_place', place_id=place.id) }}
+                              {% else %}
+                              {{ url_for('add_place') }}
+                              {% endif %}">
+
+                        {{ form.csrf_token }}
+
+                    <div class="mb-3">
+                        {{ form.country.label(class="form-label") }}
+                        {{ form.country(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.city.label(class="form-label") }}
+                        {{ form.city(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.place_name.label(class="form-label") }}
+                        {{ form.place_name(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.image_url.label(class="form-label") }}
+                        {{ form.image_url(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.status.label(class="form-label") }}
+                        {{ form.status(class="form-select") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.priority.label(class="form-label") }}
+                        {{ form.priority(class="form-select") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.category.label(class="form-label") }}
+                        {{ form.category(class="form-select") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.planned_date.label(class="form-label") }}
+                        {{ form.planned_date(class="form-control") }}
+                    </div>
+
+                    <div class="mt-4">
+                        {% if place %}
+                        {{ form.submit(value="Edit Place", class="btn btn-primary w-100") }}
+                        {% else %}
+                        {{ form.submit(value="Add New Place", class="btn btn-primary w-100") }}
+                        {% endif %}
+                    </div>
+
+                </form>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
     {% endblock %}

@@ -1,21 +1,79 @@
 {% extends "base.html" %}
 
-    {% block title %}
-    <title>One list. A whole world to explore.</title>
-    {% endblock %}
+{% block title %}
+<title>One list. A whole world to explore.</title>
+{% endblock %}
 
-    {% block content %}
-    {% if current_user.is_authenticated %}
-    <h3>Welcome back!</h3>
-    <a href="{{ url_for('add_place') }}">Add New Place</a><br>
-    <a href="{{ url_for('my_places') }}">My Incredible Dram Places</a><br>
-    <a href="{{ url_for('logout') }}">Logout</a>
+{% block content %}
 
-    {% else %}
-    <h3>Start building your dream travel bucket list!</h3>
-    <a href="{{ url_for('register') }}">Sign Me Up!</a><br>
-    <a href="{{ url_for('login') }}">Let Me In!</a>
+<div class="px-4 pt-5 my-5 text-center border-bottom">
 
-    {% endif %}
-    {% endblock %}
+    <h1 class="display-4 fw-bold text-body-emphasis">
+        One list. A whole world to explore.
+    </h1>
+
+    <div class="col-lg-6 mx-auto">
+
+        <p class="lead mb-4">
+            Start building your dream travel bucket list!
+        </p>
+
+        {% if current_user.is_authenticated %}
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-5">
+
+                <a href="{{ url_for('add_place') }}"
+                   class="btn btn-primary btn-lg px-4">
+                    Add New Place
+                </a>
+
+                <a href="{{ url_for('my_places') }}"
+                   class="btn btn-outline-secondary btn-lg px-4">
+                    My Dream Places
+                </a>
+
+                <a href="{{ url_for('logout') }}"
+                   class="btn btn-outline-secondary btn-lg px-4">
+                    Logout
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-5">
+
+                <a href="{{ url_for('register') }}"
+                   class="btn btn-primary btn-lg px-4">
+                    Sign Me Up!
+                </a>
+
+                <a href="{{ url_for('login') }}"
+                   class="btn btn-outline-secondary btn-lg px-4">
+                    Let Me In!
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="overflow-hidden">
+
+        <div class="container px-5">
+
+            <img
+                src="{{ url_for('static', filename='images/travel_planning.jpg') }}"
+                class="img-fluid border rounded-3 shadow-lg mb-4"
+                alt="Beach destination"
+                loading="lazy">
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
 <!-- é a landing page: quem não está logado entra aqui. -->

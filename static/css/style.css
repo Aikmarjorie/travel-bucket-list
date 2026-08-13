@@ -1,0 +1,6 @@
+.form-page {
+    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+}

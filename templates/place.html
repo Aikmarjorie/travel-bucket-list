@@ -5,22 +5,71 @@
     {% endblock %}
 
     {% block content %}
-    <div>
-        <h1>{{ place.city }}</h1>
-        <h3>{{ place.country }}</h3>
 
-        <img src="{{ place.image_url }}">
+    <div class="place-page">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-10 col-lg-8">
+                    <div class="card shadow-sm">
 
-        <h2>About</h2>
-        <p>{{ place.description }}</p>
+                        <!-- Image -->
+                        <img src="{{ place.image_url }}"
+                         class="card-img-top"
+                         alt="{{ place.city }}, {{ place.country }}">
 
-        <h2>Notes</h2>
-        <p>{{ place.notes }}</p>
+                        <div class="card-body p-4">
+                            <!-- Title -->
+                            <h1 class="card-title">{{ place.place_name }}</h1>
+                            <h3 class="card-subtitle mb-4 text-body-secondary">
+                                {{ place.city }}, {{ place.country }}
+                            </h3>
 
-        <p>Status: {{ place.status }}</p>
-        <p>Priority: {{ place.priority }}</p>
-        <p>Category: {{ place.category }}</p>
-        <p>Planned_date: {{ place.planned_date }}</p>
+                            <!-- About -->
+                            <h2 class="h5">About</h2>
+                            <p class="card-text">
+                                {{ place.description }}
+                            </p>
+
+                            <!-- Notes -->
+                            <h2 class="h5 mt-4">Notes</h2>
+                            <p class="card-text">
+                                {{ place.notes }}
+                            </p>
+
+                            <!-- Details -->
+                            <div class="mt-4">
+                                <p>
+                                <strong>Status:</strong>
+                                {{ place.status }}
+                                </p>
+
+                                <p>
+                                <strong>Priority:</strong>
+                                {{ place.priority }}
+                                </p>
+
+                                <p>
+                                <strong>Category:</strong>
+                                {{ place.category }}
+                                </p>
+
+                                <p>
+                                <strong>Planned date:</strong>
+                                {{ place.planned_date }}
+                                </p>
+                            </div>
+
+                        <!-- Edit -->
+                        <a href="{{ url_for('edit_place', place_id=place.id) }}"
+                           class="btn btn-primary mt-3">
+                            Edit Place
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <a href="{{ url_for('edit_place', place_id=place.id) }}">Edit</a>
-    {% endblock %}
+</div>
+{% endblock %}
+
+<!-- Essa página está OK -->

@@ -11,7 +11,7 @@
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card shadow-sm">
-                <div class="card-body">
+                <div class="card-body p-4 p-md-5">
 
                     <h1 class="h3 mb-4">
                     {% if place %}
@@ -47,7 +47,7 @@
 
                     <div class="mb-3">
                         {{ form.description.label(class="form-label") }}
-                        {{ form.description(class="form-control") }}
+                        {{ form.description(class="form-control", rows="3") }}
                     </div>
 
                     <div class="mb-3">
@@ -82,12 +82,11 @@
 
                     <div class="mt-4">
                         {% if place %}
-                        {{ form.submit(value="Edit Place", class="btn btn-primary w-100") }}
+                        {{ form.submit(value="Edit Place", class="btn btn-primary w-100 py-2") }}
                         {% else %}
-                        {{ form.submit(value="Add New Place", class="btn btn-primary w-100") }}
+                        {{ form.submit(value="Add New Place", class="btn btn-primary w-100 py-2") }}
                         {% endif %}
                     </div>
-
                 </form>
                 </div>
                 </div>
@@ -96,3 +95,6 @@
         </div>
     </div>
     {% endblock %}
+
+<!-- Erros de campos? Necessários ? -->
+<!-- [m/p][direção]-[tamanho]: O mb-3 cria um espaço embaixo de cada div, evitando que os campos fiquem todos grudados. Adiciona margem na parte inferior do form -->

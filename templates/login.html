@@ -1,42 +1,36 @@
-<!--{% from "bootstrap5/form.html" import render_form %}-->
 {% extends "base.html" %}
+{% from "bootstrap5/form.html" import render_form %}
 
     {% block title %}
-    <title>Login User</title>
+    <title>Login</title>
     {% endblock %}
 
     {% block content %}
-    <!-- Adding Flash message here for users trying to register twice or with invalid password -->
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-    {% for message in messages %}
-    <p class="flash">{{ message }}</p>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
 
-    <form method="POST" action="{{ url_for('login') }}">
-        <p>
-            {{ form.csrf_token }}
-        </p>
-         <p>
-            {{ form.email.label }} <br>
-            {{ form.email }}
+    <div class="auth-page">
+        <main class="auth-card card shadow-sm">
+            <div class="card-body p-4">
+            <!-- Adding Flash message here for users trying to register twice or with invalid password -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="flash">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
-             {% for error in form.email.errors %}
-             <span>{{ error }}</span>
-             {% endfor %}
-        </p>
-         <p>
-            {{ form.password.label }} <br>
-            {{ form.password }}
+             <h1 class="h3 mb-4">Login</h1>
 
-             {% for error in form.password.errors %}
-             <span>{{ error }}</span>
-             {% endfor %}
-        </p>
-            {{ form.submit }}
-    </form>
-    {% endblock %}
+            {{ render_form(
+                form,
+                novalidate=True,
+                button_map={"submit": "primary"}
+            ) }}
+            </div>
+        </main>
+    </div>
+
+{% endblock %}
 
 <!-- só login -->
+<!-- Essa página está OK -->

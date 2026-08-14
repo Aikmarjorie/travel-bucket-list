@@ -1,6 +1,42 @@
+/* Form page - Add/Edit*/
 .form-page {
     background-image: url("/static/images/beach_bucketlist.jpg");
     background-size: cover;
     background-position: center;
     min-height: 100vh;
 }
+
+/* Login / Register */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+
+    background-image: url("/static/images/register_photo.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Place details */
+.place-page {
+    min-height: 100vh;
+    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+/* Places page */
+.destinations-page {
+    min-height: 100vh;
+    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-size: cover;
+    background-position: center;
+}
+

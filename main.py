@@ -4,7 +4,7 @@ from flask_bootstrap import Bootstrap5
 from flask_login import UserMixin, login_user, LoginManager, current_user, logout_user, login_required
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship, DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, String, Text, Date, ForeignKey
+from sqlalchemy import Integer, String, Date, ForeignKey
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from forms import NewPlaceForm, RegisterForm, LoginForm, DeleteForm
@@ -47,14 +47,14 @@ class Place(db.Model):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     country: Mapped[str] = mapped_column(String(250), nullable=False)
     city: Mapped[str] = mapped_column(String(250), nullable=False)
-    place_name: Mapped[str] = mapped_column(String(250),nullable=True) # opcional no banco
-    description: Mapped[str] = mapped_column(String(500),nullable=True) # opcional no banco
-    notes: Mapped[str] = mapped_column(String(280),nullable=True) # opcional no banco
-    image_url: Mapped[str] = mapped_column(String(250), nullable=True) # opcional no banco
+    place_name: Mapped[str | None] = mapped_column(String(250),nullable=True) # opcional no banco
+    description: Mapped[str | None] = mapped_column(String(500),nullable=True) # opcional no banco
+    notes: Mapped[str | None] = mapped_column(String(280),nullable=True) # opcional no banco
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True) # opcional no banco
     status: Mapped[str] = mapped_column(String(250),nullable=False)
     priority: Mapped[str] = mapped_column(String(250),nullable=False)
     category: Mapped[str] = mapped_column(String(250),nullable=False)
-    planned_date: Mapped[date] = mapped_column(Date,nullable=True) # opcional no banco
+    planned_date: Mapped[date | None] = mapped_column(Date,nullable=True) # opcional no banco
     created_at: Mapped[date] = mapped_column(Date,nullable=False) # "Banco, essa coluna guarda valores do tipo Date."
     # Create foreign key + relationship with User:
     user_id: Mapped[int] = mapped_column(ForeignKey("user_table.id"))
@@ -132,6 +132,7 @@ def login(): # login.html
     return render_template("login.html",form=form)
 
 @app.route("/logout")
+@login_required
 def logout():
     logout_user()
     return redirect(url_for("home"))
@@ -149,6 +150,7 @@ def home(): # index.html
 def my_places(): # places.html - (PASSO 2)
     # current_user -> quero os places desse usuário -> database -> somente os places pertencentes a ele
     # Filtro de ownership/dados: Quero selecionar Place onde o usuário desse Place é o usuário atualmente logado.
+    # # Get only the places belonging to the current user -> esse comentario, deixar.
     result = db.session.execute(db.select(Place).where(Place.user == current_user)) # ou Place.user_id == current_user.id
     user_places = result.scalars().all()
     # current_user é o objeto User que representa a pessoa atualmente autenticada.
@@ -156,6 +158,7 @@ def my_places(): # places.html - (PASSO 2)
     # Place.user == current_user significa "o dono do Place é o usuário atualmente logado."
 
     # Delete form aqui? Porque o places.html precisa desse formulário para renderizar o Delete.
+    # Form used by the delete buttons in places.html - > DEIXAR
     form = DeleteForm()
 
     total_places = len(user_places) # como se trata de uma lista de objetos Place, posso fazer len para o total de lugares
@@ -273,7 +276,7 @@ def delete_place(place_id): # (PASSO 5)
     if form.validate_on_submit():
         db.session.delete(place_to_delete)
         db.session.commit()
-        return redirect(url_for("my_places"))
+    return redirect(url_for("my_places"))
     # return render_template("places.html",form=form) -> é places que renderiza o formulário delete, portanto, não preciso renderizar novamente aqui.
     # Recebe o POST -> apaga -> redirect("/places"). Fim. Não precisa de template.
 

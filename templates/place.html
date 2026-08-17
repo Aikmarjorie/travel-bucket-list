@@ -13,9 +13,11 @@
                     <div class="card shadow-sm">
 
                         <!-- Image -->
-                        <img src="{{ place.image_url }}"
-                         class="card-img-top"
-                         alt="{{ place.city }}, {{ place.country }}">
+                        {% if place.image_url %}
+                            <img src="{{ place.image_url }}"
+                             class="card-img-top"
+                             alt="{{ place.city }}, {{ place.country }}">
+                        {% endif %}
 
                         <div class="card-body p-4">
                             <!-- Title -->
@@ -25,16 +27,20 @@
                             </h3>
 
                             <!-- About -->
+                            {% if place.description %}
                             <h2 class="h5">About</h2>
                             <p class="card-text">
                                 {{ place.description }}
                             </p>
+                            {% endif %}
 
                             <!-- Notes -->
+                            {% if place.notes %}
                             <h2 class="h5 mt-4">Notes</h2>
                             <p class="card-text">
                                 {{ place.notes }}
                             </p>
+                            {% endif %}
 
                             <!-- Details -->
                             <div class="mt-4">
@@ -55,7 +61,11 @@
 
                                 <p>
                                 <strong>Planned date:</strong>
-                                {{ place.planned_date }}
+                                {% if place.planned_date %}
+                                    {{ place.planned_date.strftime("%B %d, %Y") }}
+                                {% else %}
+                                    Not planned yet
+                                {% endif %}
                                 </p>
                             </div>
 
@@ -72,4 +82,4 @@
 </div>
 {% endblock %}
 
-<!-- Essa página está OK -->
+<!-- Essa página está OK / campo opcional no banco → conteúdo condicional no template-->

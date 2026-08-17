@@ -19,6 +19,19 @@
 </head>
 
 <body>
+    <!-- Display flash messages on all pages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="container mt-3">
+                    <div class="alert alert-info" role="alert">
+                        {{ message }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     {% block content %}
     {% endblock %}
 

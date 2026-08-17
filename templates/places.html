@@ -43,10 +43,12 @@
                     <div class="col">
                         <div class="card shadow-sm h-100">
                             <!-- 1. IMAGE -->
+                            {% if place.image_url %}
                             <img src="{{ place.image_url }}"
                                  class="card-img-top object-fit-cover"
                                  style="height: 275px;"
                                  alt="{{ place.city }}, {{ place.country }}">
+                            {% endif %}
 
                         <div class="card-body">
                             <!-- 2. DESTINY DATA -->
@@ -65,7 +67,8 @@
                                    class="btn btn-sm btn-outline-secondary">Edit</a>
 
                                 <form method="POST"
-                                   action="{{ url_for('delete_place', place_id=place.id)}}">
+                                   action="{{ url_for('delete_place', place_id=place.id)}}"
+                                   onsubmit="return confirm('Are you sure you want to delete this place?');">
 
                                    {{ form.csrf_token }}
 

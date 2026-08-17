@@ -21,6 +21,12 @@
                     {% endif %}
                     </h1>
 
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                    Please correct the errors below.
+                    </div>
+                    {% endif %}
+
                 <form method="POST"
                       action="{% if place %}
                               {{ url_for('edit_place', place_id=place.id) }}

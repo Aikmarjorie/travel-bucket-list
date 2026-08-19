@@ -23,7 +23,8 @@ class Base(DeclarativeBase):
 
 # CONFIGURE DATABASE:
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get("DB_URI","sqlite:///travel_bucketlist.db")
-app.config['SECRET_KEY'] = os.environ.get("FLASK_KEY")
+app.config['SECRET_KEY'] = os.environ["FLASK_KEY"]
+# os.environ.get("FLASK_KEY") também possível, resulta em None, JÁ [], se não encontrar levanta key erro.
 
 # CREATE DB OBJECT:
 db = SQLAlchemy(model_class=Base)
@@ -57,7 +58,7 @@ class Place(db.Model):
     planned_date: Mapped[date | None] = mapped_column(Date,nullable=True) # opcional no banco
     created_at: Mapped[date] = mapped_column(Date,nullable=False) # "Banco, essa coluna guarda valores do tipo Date."
     # Create foreign key + relationship with User:
-    user_id: Mapped[int] = mapped_column(ForeignKey("user_table.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("user_table.id"),nullable=False) # nullable=False garante que um Place não pode existir sem um User associado.
     user: Mapped["User"] = relationship(back_populates="places") # agora Places tem um atributo user (place.user) > com backpopulates ambos são a mesma relação!
                                                                  # places -> "A qual User este Place pertence?".
 class User(UserMixin,db.Model):
@@ -279,7 +280,8 @@ def delete_place(place_id): # (PASSO 5)
     return redirect(url_for("my_places"))
     # return render_template("places.html",form=form) -> é places que renderiza o formulário delete, portanto, não preciso renderizar novamente aqui.
     # Recebe o POST -> apaga -> redirect("/places"). Fim. Não precisa de template.
-
+    # “After a successful deletion, I redirect the user back to their places list. If the resource doesn't exist or doesn't
+    # belong to the authenticated user, the request is stopped with a 404 before the redirect.”
 
 if __name__ == "__main__":
     app.run(debug=False, port=5001)

@@ -8,7 +8,7 @@ class NewPlaceForm(FlaskForm):
     city = StringField("City",validators=[DataRequired(),Length(max=250)])
     description = TextAreaField("Description", validators=[Optional(),Length(max=500)])
     notes = TextAreaField("Notes", validators=[Optional(),Length(max=280)])
-    image_url = StringField("Image", validators=[Optional(),Length(max=500),URL()]) # URL(): Essa string precisa parecer uma URL - isso ,validators=[URL()] fez o codigo quebrar, add depois isso.
+    image_url = StringField("Image", validators=[Optional(),Length(max=500),URL()])
     status = SelectField("Status",
                          choices=[("wishlist", "Wishlist"),
                                   ("planned", "Planned"),
@@ -43,13 +43,13 @@ class DeleteForm(FlaskForm):
 
 # Create a form to register new users
 class RegisterForm(FlaskForm):
-    name = StringField("Name", validators=[DataRequired()])
-    email = StringField("Email", validators=[DataRequired(),Email()])
+    name = StringField("Name", validators=[DataRequired(),Length(max=250)])
+    email = StringField("Email", validators=[DataRequired(),Email(),Length(max=225)])
     password = PasswordField("Password", validators=[DataRequired(),Length(min=8)])
     submit = SubmitField("Sign Me Up!")
 
 # Create a form to login existing users
 class LoginForm(FlaskForm):
-    email = StringField("Email", validators=[DataRequired(),Email()])
+    email = StringField("Email", validators=[DataRequired(),Email(),Length(max=225)])
     password = PasswordField("Password", validators=[DataRequired()])
     submit = SubmitField("Let Me In!")

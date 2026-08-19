@@ -14,12 +14,13 @@
 
                     <p class="lead text-body-secondary">My favourite places</p>
 
-                     Total Places: {{ total_places }} <br>
-                     Wishlist: {{ total_wishlist }} <br>
-                     Visited: {{ total_visited }} <br>
-                     In Progress: {{ total_in_progress }} <br>
-                     Planned: {{ total_planned }} <br>
-                     <hr>
+                    <div class="mb-4">
+                        <p class="mb-1"><strong>Total Places:</strong> {{ total_places }}</p>
+                        <p class="mb-1"><strong>Wishlist:</strong> {{ total_wishlist }}</p>
+                        <p class="mb-1"><strong>Visited:</strong> {{ total_visited }}</p>
+                        <p class="mb-1"><strong>In Progress:</strong> {{ total_in_progress }}</p>
+                        <p class="mb-1"><strong>Planned:</strong> {{ total_planned }}</p>
+                    </div>
 
                     <div class="d-flex justify-content-center gap-2">
                         <a href="{{ url_for('add_place') }}" class="btn btn-primary">

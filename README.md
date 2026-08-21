@@ -34,7 +34,9 @@ Users can create an account, manage their own travel destinations, and keep trac
 - Flask-Login
 - Flask-WTF / WTForms
 - Bootstrap 5
-- SQLite 
+- SQLite (development)
+- PostgreSQL (production)
+- Gunicorn
 - Jinja2
 - HTML / CSS
 
@@ -85,6 +87,14 @@ travel-bucket-list/
 │
 ├── main.py
 ├── forms.py
+├── Procfile
+├── requirements.txt
+├── .gitignore
+├── README.md
+│
+├── screenshots/
+│   └── ...
+│
 ├── templates/
 │   ├── base.html
 │   ├── index.html
@@ -94,14 +104,11 @@ travel-bucket-list/
 │   ├── place.html
 │   └── place_form.html
 │
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── images/
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+└── static/
+    ├── css/
+    │   └── style.css
+    └── images/
+        └── ...
 ```
 
 ## Running Locally

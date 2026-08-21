@@ -31,24 +31,19 @@ class NewPlaceForm(FlaskForm):
     planned_date = DateField("Date",format="%Y-%m-%d",validators=[Optional()])
     submit = SubmitField()
 
+
 class DeleteForm(FlaskForm):
+    # Used to provide CSRF protection for the delete POST request.
     submit = SubmitField()
 
-# Uma regra prática que uso é: nos SelectFields... choices= ("valor_salvo", "texto_mostrado")
-# Código, banco de dados e variáveis → minúsculas (snake_case quando tiver mais de uma palavra).
-# Texto que o usuário vê → com maiúsculas e formatação agradável.
 
-# Colocando format na date, depois eu não preciso mais me preocupar com isso, quando eu criar o meu objeto evito dores de cabeça na
-# hora de salvar no banco.
-
-# Create a form to register new users
 class RegisterForm(FlaskForm):
     name = StringField("Name", validators=[DataRequired(),Length(max=250)])
     email = StringField("Email", validators=[DataRequired(),Email(),Length(max=225)])
     password = PasswordField("Password", validators=[DataRequired(),Length(min=8)])
     submit = SubmitField("Sign Me Up!")
 
-# Create a form to login existing users
+
 class LoginForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(),Email(),Length(max=225)])
     password = PasswordField("Password", validators=[DataRequired()])

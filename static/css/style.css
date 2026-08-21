@@ -1,6 +1,6 @@
 /* Form page - Add/Edit*/
 .form-page {
-    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-image: url("/static/images/montanha.jpg");
     background-size: cover;
     background-position: center;
     min-height: 100vh;
@@ -14,7 +14,7 @@
     align-items: center;
     padding: 1rem;
 
-    background-image: url("/static/images/register_photo.jpg");
+    background-image: url("/static/images/aviao.jpg");
     background-size: cover;
     background-position: center;
 }
@@ -27,7 +27,7 @@
 /* Place details */
 .place-page {
     min-height: 100vh;
-    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-image: url("/static/images/background.jpg");
     background-size: cover;
     background-position: center;
 }
@@ -35,7 +35,7 @@
 /* Places page */
 .destinations-page {
     min-height: 100vh;
-    background-image: url("/static/images/beach_bucketlist.jpg");
+    background-image: url("/static/images/ceu.JPG");
     background-size: cover;
     background-position: center;
 }
